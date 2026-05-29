@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>قائمة طعام النخبة | The Elite Menu</title>
+    
+    <!-- Google Fonts: Amiri for classic Arabic serif, Tajawal for clean modern readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        iraqi: {
+                            gold: '#D4AF37',       // Classic luxury gold
+                            gold_light: '#F3E5AB', // Soft gold/vanilla
+                            gold_dark: '#AA8529',  // Deep aged gold
+                            onyx: '#0F0F11',       // Deep black for dark mode bg
+                            charcoal: '#1A1A1D',   // Card bg in dark mode
+                            ivory: '#FDFBF7',      // Warm white for light mode bg
+                            sand: '#F4F0E6',       // Card bg in light mode
+                            text_dark: '#2D2D2D',  // Main text in light mode
+                            text_light: '#EAEAEA', // Main text in dark mode
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Amiri', 'serif'],
+                        body: ['Tajawal', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styles & Typography */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* Subtle Geometric Background Pattern (Iraqi/Islamic Motif) */
+        .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .dark .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Scrollbar Hiding */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Glass Navigation */
+        .glass-nav-light {
+            background: rgba(253, 251, 247, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .dark .glass-nav-dark {
+            background: rgba(15, 15, 17, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        /* Menu Item Cards */
+        .menu-item-card {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Dotted Leader for Prices */
+        .dotted-leader {
+            flex-grow: 1;
+            margin: 0 12px;
+            position: relative;
+            top: -6px;
+            border-bottom: 2px dotted rgba(45, 45, 45, 0.15);
+            transition: border-color 0.3s ease;
+        }
+        .dark .dotted-leader {
+            border-bottom: 2px dotted rgba(234, 234, 234, 0.15);
+        }
+
+        /* Section Transition */
+        .menu-section {
+            display: none;
+            opacity: 0;
+        }
+        .menu-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="font-body antialiased bg-iraqi-ivory text-iraqi-text_dark dark:bg-iraqi-onyx dark:text-iraqi-text_light bg-pattern relative pb-28 min-h-screen">
+
+    <!-- Theme Switcher -->
+    <button onclick="toggleTheme()" class="absolute top-4 left-4 z-50 w-10 h-10 rounded-full bg-iraqi-sand dark:bg-iraqi-charcoal border border-iraqi-gold/30 flex items-center justify-center text-iraqi-gold shadow-md hover:scale-110 transition-transform duration-300">
+        <i id="theme-icon" class="fas fa-moon text-lg"></i>
+    </button>
+
+    <!-- Hero Header -->
+    <header class="relative pt-20 pb-12 w-full flex flex-col items-center justify-center overflow-hidden">
+        <div class="relative z-10 text-center px-4 animate-fade-in-up flex flex-col items-center">
+            
+            <!-- 8-Pointed Star Motif -->
+            <div class="w-16 h-16 mb-4 relative flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-full h-full text-iraqi-gold animate-spin-slow" style="animation-duration: 20s;">
+                    <polygon fill="currentColor" points="50,0 61,39 100,50 61,61 50,100 39,61 0,50 39,39" opacity="0.8"/>
+                    <polygon fill="currentColor" points="15,15 50,28 85,15 72,50 85,85 50,72 15,85 28,50" opacity="0.5"/>
+                </svg>
+                <div class="absolute inset-0 bg-iraqi-gold/20 blur-xl rounded-full"></div>
+            </div>
+
+            <h1 class="font-heading text-5xl md:text-6xl text-iraqi-gold font-bold tracking-wider mb-2 drop-shadow-sm">النخبة</h1>
+            <p class="font-body text-iraqi-gold_dark dark:text-iraqi-gold_light text-sm md:text-base tracking-[0.2em] uppercase font-semibold">The Elite Dining</p>
+            
+            <div class="mt-6 flex items-center justify-center gap-4 w-full max-w-[200px]">
+                <span class="h-[1px] flex-grow bg-gradient-to-l from-iraqi-gold to-transparent"></span>
+                <i class="fas fa-gem text-iraqi-gold text-[10px]"></i>
+                <span class="h-[1px] flex-grow bg-gradient-to-r from-iraqi-gold to-transparent"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Category Navigation (Sticky) -->
+    <nav class="sticky top-0 z-40 glass-nav-light dark:glass-nav-dark shadow-sm">
+        <ul class="flex overflow-x-auto no-scrollbar py-4 px-2 md:px-6 gap-3 md:justify-center items-center" id="category-tabs">
+            <li>
+                <button onclick="switchTab('western')" class="tab-btn active px-6 py-2.5 rounded-full whitespace-nowrap text-sm font-bold transition-all duration-300 bg-iraqi-gold text-white dark:text-iraqi-onyx shadow-[0_4px_14px_rgba(212,175,55,0.4)]" data-target="western">
+                    الاطباق الغربية
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('eastern')" class="tab-btn px-6 py-2.5 rounded-full whitespace-nowrap text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-iraqi-gold dark:hover:text-iraqi-gold transition-all duration-300" data-target="eastern">
+                    المأكولات الشرقية
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('drinks')" class="tab-btn px-6 py-2.5 rounded-full whitespace-nowrap text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-iraqi-gold dark:hover:text-iraqi-gold transition-all duration-300" data-target="drinks">
+                    المشروبات
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('hookah')" class="tab-btn px-6 py-2.5 rounded-full whitespace-nowrap text-sm font-bold text-gray-500 dark:text-gray-400 hover:text-iraqi-gold dark:hover:text-iraqi-gold transition-all duration-300" data-target="hookah">
+                    الاراكيل
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-10">
+        
+        <!-- Section: Western Dishes (الاطباق الغربية) -->
+        <section id="western" class="menu-section active">
+            <div class="text-center mb-12">
+                <h2 class="font-heading text-4xl text-iraqi-gold mb-3">الاطباق الغربية</h2>
+                <div class="w-12 h-0.5 bg-iraqi-gold mx-auto mb-3"></div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">أشهى الأطباق العالمية المحضرة بشغف</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Helper macro-like structure for items to maintain consistency -->
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستيك لحم الفطر</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شريحة لحم + صوص الفطر + خضار مسلوقه + بطاطا مهروسة</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستيك لحم بالبهار</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شريحة لحم + صوص البهار + خضار مسلوقه + بطاطا مهروسة</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستيك دجاج بالفطر</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح الدجاج + صوص كريم + فطر + بطاطا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">روستو لحم</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح لحم + صوص + بطاطا مهروسة</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">لحم ماكسيكان</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح لحم + بصل + فلفل ملون + صلصه حاره</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">دجاج ماكسيكان</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح الدجاج + بصل + فلفل ملون + صلصه حار</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">فيلادلفيا لحم</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح لحم + بصل + فطر + فلفل ملون + جبن + موزاريلا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">فاهيتا دجاج</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح دجاج + بصل + فطر + فلفل ملون + جبن + موزاريلا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">بيكاتا لحم</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">14000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح لحم + صوص فطر + بطاطا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">بيكاتا دجاج</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح دجاج + صوص فطر + بطاطا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستيك دجاج مطفى</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح دجاج + صلصة الثوم + الحامض + بطاطا</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">كوردن بلو لحم</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">ستيك لحم محشو بالجبن والحبش المدخن + بطاطا مهروسة + صوص</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">كوردن بلو دجاج</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">ستيك دجاج محشو بالجبن + صدر حبش مدخن + بطاطا مهروسة + صوص</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستروغونوف لحم + أرز ابيض</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح لحم + بصل + فطر + صوص + ارز ابيض</p>
+                </div>
+
+                <div class="menu-item-card bg-white dark:bg-iraqi-charcoal p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-iraqi-gold/30 dark:hover:border-iraqi-gold/30">
+                    <div class="flex items-end justify-between">
+                        <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ستروغونوف دجاج + ارز ابيض</h3>
+                        <div class="dotted-leader"></div>
+                        <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 font-light leading-relaxed">شرائح الدجاج + فطر + صلصه الكريم + ارز ابيض</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Eastern Foods (المأكولات الشرقية) -->
+        <section id="eastern" class="menu-section">
+            <div class="text-center mb-12">
+                <h2 class="font-heading text-4xl text-iraqi-gold mb-3">المأكولات الشرقية</h2>
+                <div class="w-12 h-0.5 bg-iraqi-gold mx-auto mb-3"></div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">أصالة الطعم العراقي والشرقي الأصيل</p>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Eastern Items List (Simplified Card Structure for denser lists) -->
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">قوزي لحم</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">19000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">قوزي الشام</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">18000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">برياني لحم</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">18000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">برياني دجاج</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">17000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">دجاجة كاملة على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">20000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">نصف دجاجة على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">11000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ربع دجاجة على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">8000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">كص على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تشريب لحم</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">17000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تشريب دجاج</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">15000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">مقلوبة لحم</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">19000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">مقلوبة دجاج</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">برغل بالضلوع</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">20000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">دولمة</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">16000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تمن ابيض</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">3000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تمن احمر</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">3000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">رز برياني</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">4000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">برغل</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">4000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">روبيان على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">25000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">سمك على التمن</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-black/5 dark:hover:bg-white/5 px-2 rounded transition-colors">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تمن ومرق</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">5000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Drinks (المشروبات) -->
+        <section id="drinks" class="menu-section">
+            <div class="text-center mb-12">
+                <div class="inline-flex justify-center items-center w-14 h-14 rounded-full bg-white dark:bg-iraqi-charcoal border border-iraqi-gold/30 shadow-md mb-4">
+                    <i class="fas fa-glass-water text-2xl text-iraqi-gold"></i>
+                </div>
+                <h2 class="font-heading text-4xl text-iraqi-gold mb-2">المشروبات</h2>
+                <div class="w-12 h-0.5 bg-iraqi-gold mx-auto mb-3"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ببسي كولا</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">1000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ميرندا</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">1000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">سفن آب</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">1000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">دايت ببسي</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">1000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">مياه معدنية</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">500 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">شاي</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">1000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">قهوة</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">2000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">نسكافي</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">2000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">كابتشينو</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">2000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Hookah (الاراكيل) -->
+        <section id="hookah" class="menu-section">
+            <div class="text-center mb-12">
+                <div class="inline-flex justify-center items-center w-14 h-14 rounded-full bg-white dark:bg-iraqi-charcoal border border-iraqi-gold/30 shadow-md mb-4">
+                    <i class="fas fa-wind text-2xl text-iraqi-gold"></i>
+                </div>
+                <h2 class="font-heading text-4xl text-iraqi-gold mb-2">الاراكيل</h2>
+                <div class="w-12 h-0.5 bg-iraqi-gold mx-auto mb-3"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">ليمون نعناع</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">علج نعناع</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">تفاحتين</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">بطيخ</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">عنب</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">باونتي</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">باونتي فراوله</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">فواكه</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">هيل وليل</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">حار بارد</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">بغدادية</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">فوانيس</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">6000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">فوانيس اكسترا</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">8000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">طبيعي</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">12000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-800">
+                    <h3 class="font-heading text-xl text-gray-900 dark:text-white font-bold">طبيعي VIP</h3>
+                    <div class="dotted-leader"></div>
+                    <div class="text-iraqi-gold font-bold text-xl whitespace-nowrap font-body">20000 <span class="text-xs text-iraqi-gold_dark font-normal">ID</span></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer spacer -->
+    <footer class="mt-20 text-center pb-10 text-gray-400 dark:text-gray-500 text-sm">
+        <div class="flex justify-center items-center gap-2 mb-4">
+            <span class="w-8 h-[1px] bg-iraqi-gold/50"></span>
+            <i class="fas fa-gem text-iraqi-gold text-[10px]"></i>
+            <span class="w-8 h-[1px] bg-iraqi-gold/50"></span>
+        </div>
+        <p>© 2026 النخبة للضيافة | The Elite Dining</p>
+        <p class="text-xs mt-1 opacity-70">صُمم بشغف وأصالة</p>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/1234567890" target="_blank" class="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-[0_4px_20px_rgba(37,211,102,0.4)] animate-pulse-slow hover:scale-110 transition-transform duration-300 z-50">
+        <i class="fab fa-whatsapp text-3xl"></i>
+    </a>
+
+    <script>
+        // --- Theme Toggle Logic ---
+        const htmlElement = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // Check for saved theme preference or default to dark
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            htmlElement.classList.remove('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            // Default is dark as per HTML class
+            localStorage.setItem('theme', 'dark');
+        }
+
+        function toggleTheme() {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                themeIcon.classList.add('text-yellow-500'); // make sun icon yellowish in light mode
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                themeIcon.classList.remove('text-yellow-500');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // --- Tab Switching Logic ---
+        function switchTab(tabId) {
+            // Hide all sections smoothly
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Reset all tab buttons
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('bg-iraqi-gold', 'text-white', 'dark:text-iraqi-onyx', 'shadow-[0_4px_14px_rgba(212,175,55,0.4)]');
+                tab.classList.add('text-gray-500', 'dark:text-gray-400');
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(tabId);
+            // Slight delay to allow display:block to apply before animating opacity
+            setTimeout(() => {
+                targetSection.classList.add('active');
+            }, 10);
+
+            // Style active tab
+            const activeTab = document.querySelector(`button[data-target="${tabId}"]`);
+            activeTab.classList.remove('text-gray-500', 'dark:text-gray-400');
+            activeTab.classList.add('bg-iraqi-gold', 'text-white', 'dark:text-iraqi-onyx', 'shadow-[0_4px_14px_rgba(212,175,55,0.4)]');
+            
+            // Scroll logic: Scroll tab to center, and scroll page to top of menu
+            activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            window.scrollTo({ top: document.querySelector('nav').offsetTop - 20, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
